@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TokenType {
+  REFRESH
+}
+
+model User {
+  id        String   @id @default(uuid()) 
+  email     String   @unique              
+  username  String   @unique
+  password  String
+                  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt           
+
+  chats    Chat[]    
+  messages Message[] 
+
+  tokens   Token[]
+
+  @@map("users") 
+}
+
+model Token {
+  id        String   @id @default(uuid())
+  userId    String
+  type      TokenType
+  value     String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("tokens")
+}
+
+model Chat {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members  User[]    
+  messages Message[] 
+
+  @@map("chats")
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  text      String
+  createdAt DateTime @default(now())
+
+  author   User   @relation(fields: [authorId], references: [id])
+  authorId String                                                  
+
+  chat   Chat   @relation(fields: [chatId], references: [id])     
+  chatId String                                                    
+
+  @@map("messages")
+}
