@@ -54,12 +54,28 @@ model Message {
   id        String   @id @default(uuid())
   text      String
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   author   User   @relation(fields: [authorId], references: [id])
   authorId String                                                  
 
   chat   Chat   @relation(fields: [chatId], references: [id])     
-  chatId String                                                    
+  chatId String
+
+  attachments Attachment[]
 
   @@map("messages")
+}
+
+model Attachment {
+  id           String @id @default(uuid())
+  originalName String
+  fileName     String
+  mimeType     String
+  size         Int
+
+  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  messageId String
+
+  @@map("attachments")
 }
